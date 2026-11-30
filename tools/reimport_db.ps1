@@ -18,6 +18,7 @@
 #  - Si la BD actual tiene cambios hechos desde la app que la reimportacion perderia
 #    (usuarios, clases, inscripciones, renovaciones, listas de espera...), se detiene y los enumera.
 #    -Force continua igualmente.
+#  - El .mdb no guarda plazas maximas: cada clase toma como maximo su numero de inscritos.
 #  - Se conservan la configuracion (AppSettings) y las plazas maximas de cada clase (MaxStudents).
 #  - Antes de sustituirla se hace copia de seguridad de la BD actual en <carpeta de datos>\backups.
 #  - Se deja un informe con todo lo que no se ha podido asignar en <carpeta de datos>\reimportacion_<fecha>.txt
@@ -276,6 +277,9 @@ public class ConexImporter {
             sb.AppendLine(string.Format("INSERT INTO ActivityUser (ActivitiesId, StudentsId) VALUES ({0}, {1});", en[0], en[1]));
             res.Enrollments++;
         }
+
+        // ---------- Plazas maximas: el .mdb no las tiene, se usa el numero de inscritos ----------
+        sb.AppendLine("UPDATE Activities SET MaxStudents = (SELECT COUNT(*) FROM ActivityUser WHERE ActivitiesId = Activities.Id);");
 
         // ---------- Renewals (historico Rebuts + renovacion actual de Usuaris) ----------
         HashSet<string> seen = new HashSet<string>();
