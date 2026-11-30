@@ -93,7 +93,82 @@ public sealed class SpanishLanguagePack : LanguagePack
         [TextCode.Home_Users] = "Tabla de Usuarios",
         [TextCode.Home_Classes] = "Tabla de Clases",
         [TextCode.Home_Settings] = "⚙️ Ajustes de Renovación",
+        [TextCode.Home_Instructions] = "📖 Instrucciones",
         [TextCode.Home_Exit] = "Salir",
+
+        // ── Instrucciones ─────────────────────────────────────────────────────
+        [TextCode.Instructions_Header] = "Instrucciones",
+        [TextCode.Instructions_Intro] = "Guía rápida de CONEX APP. Cada apartado explica una parte de la aplicación.",
+        [TextCode.Instructions_Navigation_Title] = "🧭 Moverse por la aplicación",
+        [TextCode.Instructions_Navigation_Body] =
+            "• Desde Inicio se accede a la Tabla de Usuarios, la Tabla de Clases, la Sección de Listados, los Ajustes y estas Instrucciones.\n" +
+            "• En cada pantalla, el botón «Atrás» vuelve a Inicio.\n" +
+            "• Desde la Tabla de Usuarios se pasa a la de Clases con «Ir a Clases ➔», y al revés con «Ir a Usuarios ➔».",
+        [TextCode.Instructions_Users_Title] = "👤 Usuarios",
+        [TextCode.Instructions_Users_Body] =
+            "• «Añadir Nuevo Usuario» abre una ficha vacía. Nombre, primer apellido y DNI/NIF son obligatorios. " +
+            "El correo es opcional, pero si se rellena tiene que tener un formato válido.\n" +
+            "• Doble clic sobre un usuario abre su ficha para editarla.\n" +
+            "• En la ficha se marca si es socio o tutor y se le apunta a clases con «Añadir a Clase/Actividad». " +
+            "«✖ Quitar de clase» lo da de baja de la clase seleccionada.\n" +
+            "• Los cambios de la ficha no se guardan hasta pulsar «Guardar».\n" +
+            "• La barra de búsqueda filtra por nombre, apellidos, DNI, teléfono o correo. «✕» la vacía.\n" +
+            "• Para seleccionar varios usuarios se usa Ctrl + clic o Mayús + clic. " +
+            "Un clic sobre el único usuario seleccionado lo deselecciona.\n" +
+            "• «Eliminar Usuario» borra los usuarios seleccionados después de pedir confirmación. " +
+            "Las plazas que dejan libres se ofrecen a la lista de espera.",
+        [TextCode.Instructions_Renewals_Title] = "🔄 Renovaciones y recibos",
+        [TextCode.Instructions_Renewals_Body] =
+            "• Selecciona uno o varios usuarios y pulsa «🔄 Renovar». La renovación se registra con la fecha de hoy.\n" +
+            "• Antes de registrarla se eligen las clases que aparecerán en el recibo. Si se cancela, ese usuario no se renueva.\n" +
+            "• Al confirmar se genera el recibo en PDF con el coste de renovación y el coste por clase de los Ajustes.\n" +
+            "• «🧾 Imprimir Recibo de Renovación» vuelve a imprimir el último recibo, idéntico al original " +
+            "aunque después cambien las clases o los precios.\n" +
+            "• La próxima renovación es la fecha de la renovación más el período de renovación de los Ajustes.\n" +
+            "• La columna «Próxima Renovación» se colorea: amarillo si vence en 30 días o menos, rojo si ya ha vencido.",
+        [TextCode.Instructions_Classes_Title] = "📅 Clases",
+        [TextCode.Instructions_Classes_Body] =
+            "• «Añadir Nueva Actividad» crea una clase con nombre, tutor, aula, máximo de alumnos, día y hora. " +
+            "Todos los campos son obligatorios y el máximo tiene que ser mayor que 0.\n" +
+            "• Doble clic sobre una clase abre su ficha, con los alumnos apuntados y su lista de espera. " +
+            "«✖ Quitar alumno» da de baja al alumno seleccionado.\n" +
+            "• En la ficha de la clase, las bajas y los cambios de la lista de espera se guardan al momento. " +
+            "«Guardar» solo guarda los datos de la clase.\n" +
+            "• El máximo de alumnos no puede ser menor que el número de alumnos ya inscritos.\n" +
+            "• La columna «Apuntados / Máx» muestra la ocupación y «En espera» cuántas personas esperan plaza.\n" +
+            "• «Eliminar Clase» borra la clase, da de baja a sus alumnos y borra su lista de espera.\n" +
+            "• «🖨️ Imprimir Hoja Asistencia» genera la hoja de asistencia de la clase seleccionada.",
+        [TextCode.Instructions_Waitlist_Title] = "⏳ Lista de espera",
+        [TextCode.Instructions_Waitlist_Body] =
+            "• Si una clase está completa, al apuntar a un usuario desde su ficha se ofrece añadirlo a la lista de espera.\n" +
+            "• También se puede apuntar a alguien desde la ficha de la clase, en «Apuntar a la lista de espera». " +
+            "Si la clase todavía tiene plazas, se ofrece inscribirlo directamente.\n" +
+            "• La lista va por orden de solicitud: el primero es quien lleva más tiempo esperando.\n" +
+            "• Cuando queda una plaza libre (una baja, un usuario borrado o un aumento del máximo), " +
+            "la aplicación ofrece inscribir al primero de la lista. Si se responde «No», sigue en la lista.\n" +
+            "• «✖ Quitar de lista» saca a la persona seleccionada de la lista de espera.\n" +
+            "• En la ficha del usuario, «⏳ En lista de espera» muestra las clases en las que espera y su posición.",
+        [TextCode.Instructions_Documents_Title] = "🪪 Documentos del usuario",
+        [TextCode.Instructions_Documents_Body] =
+            "• Con uno o varios usuarios seleccionados se imprimen el carnet («🪪 Imprimir Carnet») " +
+            "y la hoja de inscripción («📋 Imprimir Hoja de Inscripción»).\n" +
+            "• Todos los PDF se guardan en la carpeta Documentos de Windows y se abren automáticamente.",
+        [TextCode.Instructions_Reports_Title] = "🖨️ Listados",
+        [TextCode.Instructions_Reports_Body] =
+            "• En la Sección de Listados se generan en PDF: socios, enseñantes, todas las clases, " +
+            "usuarios por clase y listas de espera.\n" +
+            "• Cada listado se guarda en Documentos con la fecha y la hora en el nombre y se abre al terminar.",
+        [TextCode.Instructions_Settings_Title] = "⚙️ Ajustes",
+        [TextCode.Instructions_Settings_Body] =
+            "• «⚙️ Ajustes» (en Inicio o en la Tabla de Usuarios) cambia el período de renovación en meses, " +
+            "el coste de renovación y el coste por clase.\n" +
+            "• Los nuevos valores se aplican a las renovaciones que se registren a partir de ese momento. " +
+            "Los recibos ya emitidos no cambian.",
+        [TextCode.Instructions_Data_Title] = "💾 Datos y copias de seguridad",
+        [TextCode.Instructions_Data_Body] =
+            "• Los datos se guardan en este equipo, en la carpeta %LOCALAPPDATA%\\CONEX.\n" +
+            "• Cada día, al abrir la aplicación, se hace una copia de seguridad en la subcarpeta «backups». " +
+            "Se conservan las 10 copias más recientes.",
 
         // ── Tabla de clases ───────────────────────────────────────────────────
         [TextCode.Activities_Header] = "Tabla de Clases y Actividades",

@@ -11,9 +11,12 @@ public class HomeViewModel : ViewModelBase
     public ICommand GoToReportsCommand { get; }
     public ICommand ExitCommand { get; }
     public ICommand OpenSettingsCommand { get; }
+    public ICommand GoToInstructionsCommand { get; }
 
-    public HomeViewModel(Action navigateToUsers, Action navigateToClasses, Action navigateToReports, Action exitAction, Action openSettings)
+    public HomeViewModel(Action navigateToUsers, Action navigateToClasses, Action navigateToReports, Action exitAction, Action openSettings,
+        Action navigateToInstructions)
     {
+        GoToInstructionsCommand = new RelayCommand(_ => navigateToInstructions());
         GoToUsersCommand = new RelayCommand(_ => navigateToUsers());
         GoToClassesCommand = new RelayCommand(_ => navigateToClasses());
         GoToReportsCommand = new RelayCommand(_ => navigateToReports());

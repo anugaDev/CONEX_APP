@@ -3,6 +3,7 @@ using CONEX_APP.Infrastructure.Data.Context;
 using CONEX_APP.Presentation.Services;
 using CONEX_APP.Presentation.ViewModels;
 using CONEX_APP.Presentation.ViewModels.Activities;
+using CONEX_APP.Presentation.ViewModels.Instructions;
 using CONEX_APP.Presentation.ViewModels.Reports;
 using CONEX_APP.Presentation.ViewModels.Users;
 using CONEX_APP.Presentation.Views.Settings;
@@ -33,8 +34,14 @@ public partial class MainWindow : Window
             navigateToClasses: NavigateToClasses,
             navigateToReports: NavigateToReports,
             exitAction: () => this.Close(),
-            openSettings: OpenSettingsFromHome
+            openSettings: OpenSettingsFromHome,
+            navigateToInstructions: NavigateToInstructions
         );
+    }
+
+    private void NavigateToInstructions()
+    {
+        _mainViewModel.CurrentViewModel = new InstructionsViewModel(goBack: NavigateToHome);
     }
 
     private void OpenSettingsFromHome()

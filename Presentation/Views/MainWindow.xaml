@@ -12,6 +12,8 @@
         xmlns:views_activities="clr-namespace:CONEX_APP.Presentation.Views.Activities"
         xmlns:viewmodels_reports="clr-namespace:CONEX_APP.Presentation.ViewModels.Reports"
         xmlns:views_reports="clr-namespace:CONEX_APP.Presentation.Views.Reports"
+        xmlns:viewmodels_instructions="clr-namespace:CONEX_APP.Presentation.ViewModels.Instructions"
+        xmlns:views_instructions="clr-namespace:CONEX_APP.Presentation.Views.Instructions"
         mc:Ignorable="d"
         Title="{loc:Text App_Title}" Height="900" Width="1600" WindowStartupLocation="CenterScreen"
         Icon="/Presentation/Resources/Images/conex_logo.png">
@@ -28,6 +30,9 @@
         </DataTemplate>
         <DataTemplate DataType="{x:Type viewmodels_reports:ReportsViewModel}">
             <views_reports:ReportsView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type viewmodels_instructions:InstructionsViewModel}">
+            <views_instructions:InstructionsView />
         </DataTemplate>
     </Window.Resources>
 
