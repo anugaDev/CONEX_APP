@@ -1,6 +1,7 @@
 using System.IO;
 using System.Reflection;
 using Microsoft.Data.Sqlite;
+using CONEX_APP.Localization;
 
 namespace CONEX_APP.Infrastructure.Data;
 
@@ -37,7 +38,7 @@ public static class DatabaseInitializer
     {
         using Stream? stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(SchemaResourceName);
         if (stream == null)
-            throw new InvalidOperationException($"No se encontró el recurso del esquema '{SchemaResourceName}'.");
+            throw new InvalidOperationException(TextBuilder.Get(TextCode.Error_SchemaResourceNotFound, SchemaResourceName));
 
         using StreamReader reader = new StreamReader(stream);
         return reader.ReadToEnd();

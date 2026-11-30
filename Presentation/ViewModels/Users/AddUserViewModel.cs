@@ -9,6 +9,7 @@ using CONEX_APP.MainApplication.UseCases.Users;
 using CONEX_APP.MainApplication.UseCases.Waitlists;
 using CONEX_APP.Presentation.Commands;
 using CONEX_APP.Presentation.Services;
+using CONEX_APP.Localization;
 
 namespace CONEX_APP.Presentation.ViewModels.Users;
 
@@ -21,8 +22,8 @@ public class UserWaitlistItem
     public string ActivityName => Activity.Name;
 
     public string StatusLabel => Position.HasValue
-        ? $"#{Position} en la lista"
-        : "nueva: se apuntará al guardar";
+        ? TextBuilder.Get(TextCode.AddUser_WaitlistPosition, Position)
+        : TextBuilder.Get(TextCode.AddUser_WaitlistPending);
 }
 
 public class AddUserViewModel : ViewModelBase
@@ -44,7 +45,7 @@ public class AddUserViewModel : ViewModelBase
     public Action? CloseAction { get; set; }
     public bool WasSaved { get; private set; }
 
-    public string WindowTitle => _editingUserId.HasValue ? "Editar Usuario" : "Añadir Nuevo Usuario";
+    public string WindowTitle => _editingUserId.HasValue ? TextBuilder.Get(TextCode.AddUser_TitleEdit) : TextBuilder.Get(TextCode.AddUser_TitleNew);
 
     private string _name = string.Empty;
     private string _surname = string.Empty;
@@ -298,7 +299,7 @@ public class AddUserViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Error cargando clases: {ex.Message}");
+            MessageBox.Show(TextBuilder.Get(TextCode.AddUser_LoadClassesError, ex.Message));
         }
     }
 
@@ -312,12 +313,12 @@ public class AddUserViewModel : ViewModelBase
 
         if (activity.IsFull && !keepsOwnSeat)
         {
-            string waiting = activity.WaitlistCount == 1 ? "1 persona" : $"{activity.WaitlistCount} personas";
+            string waiting = activity.WaitlistCount == 1
+                ? TextBuilder.Get(TextCode.AddUser_WaitingOne)
+                : TextBuilder.Get(TextCode.AddUser_WaitingMany, activity.WaitlistCount);
             MessageBoxResult answer = MessageBox.Show(
-                $"La clase \"{activity.Name}\" está completa ({activity.Occupancy}).\n" +
-                $"Ahora mismo hay {waiting} en la lista de espera.\n\n" +
-                "¿Añadir al usuario a la lista de espera?",
-                "Clase completa",
+                TextBuilder.Get(TextCode.AddUser_ClassFullMessage, activity.Name, activity.Occupancy, waiting),
+                TextBuilder.Get(TextCode.Common_ClassFull),
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Question);
 
@@ -368,26 +369,26 @@ public class AddUserViewModel : ViewModelBase
 
         if (string.IsNullOrWhiteSpace(Name))
         {
-            NameError = "El nombre es obligatorio.";
+            NameError = TextBuilder.Get(TextCode.Validation_NameRequired);
             valid = false;
         }
 
         if (string.IsNullOrWhiteSpace(Surname))
         {
-            SurnameError = "El primer apellido es obligatorio.";
+            SurnameError = TextBuilder.Get(TextCode.Validation_SurnameRequired);
             valid = false;
         }
 
         if (string.IsNullOrWhiteSpace(IdCard))
         {
-            IdCardError = "El DNI/NIF es obligatorio.";
+            IdCardError = TextBuilder.Get(TextCode.Validation_IdCardRequired);
             valid = false;
         }
 
         // El correo es opcional (muchos socios importados no lo tienen), pero si se pone tiene que ser válido
         if (!string.IsNullOrWhiteSpace(Email) && !IsValidEmail(Email.Trim()))
         {
-            EmailError = "El correo electrónico no tiene un formato válido.";
+            EmailError = TextBuilder.Get(TextCode.Validation_EmailInvalid);
             valid = false;
         }
 
@@ -458,9 +459,8 @@ public class AddUserViewModel : ViewModelBase
             if (warnings.Count > 0)
             {
                 MessageBox.Show(
-                    "El usuario se ha guardado, pero algunas listas de espera no se han podido actualizar:\n\n" +
-                    string.Join("\n", warnings.Select(w => $"• {w}")),
-                    "Listas de espera",
+                    TextBuilder.Get(TextCode.AddUser_WaitlistWarnings, string.Join("\n", warnings.Select(w => $"• {w}"))),
+                    TextBuilder.Get(TextCode.Common_Waitlists),
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);
             }
@@ -476,16 +476,16 @@ public class AddUserViewModel : ViewModelBase
         {
             // Otra persona ha ocupado la última plaza desde que se abrió la ficha: se devuelve la clase
             // a la lista con los datos actualizados y se ofrece la lista de espera
-            MessageBox.Show(ex.Message, "Clase completa", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(ex.Message, TextBuilder.Get(TextCode.Common_ClassFull), MessageBoxButton.OK, MessageBoxImage.Warning);
             await ReofferFullActivityAsync(ex.ActivityId);
         }
         catch (DomainException ex)
         {
-            MessageBox.Show(ex.Message, "No se puede guardar", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(ex.Message, TextBuilder.Get(TextCode.Common_CannotSave), MessageBoxButton.OK, MessageBoxImage.Warning);
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Error al guardar el usuario: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(TextBuilder.Get(TextCode.AddUser_SaveError, ex.Message), TextBuilder.Get(TextCode.Common_Error), MessageBoxButton.OK, MessageBoxImage.Error);
         }
         finally
         {

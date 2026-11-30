@@ -10,14 +10,14 @@ using CONEX_APP.MainApplication.UseCases.Users;
 using CONEX_APP.MainApplication.UseCases.Waitlists;
 using CONEX_APP.Presentation.Commands;
 using CONEX_APP.Presentation.Helpers;
+using CONEX_APP.Presentation.Models;
 using CONEX_APP.Presentation.Services;
+using CONEX_APP.Localization;
 
 namespace CONEX_APP.Presentation.ViewModels.Activities;
 
 public class AddActivityViewModel : ViewModelBase
 {
-    private static readonly CultureInfo SpanishCulture = CultureInfo.GetCultureInfo("es-ES");
-
     private readonly CreateActivityUseCase _createActivityUseCase;
     private readonly UpdateActivityUseCase _updateActivityUseCase;
     private readonly GetActivityUseCase _getActivityUseCase;
@@ -41,7 +41,7 @@ public class AddActivityViewModel : ViewModelBase
 
     public bool IsEditing => _editingActivityId.HasValue;
 
-    public string WindowTitle => IsEditing ? "Editar Actividad" : "Añadir Nueva Actividad";
+    public string WindowTitle => IsEditing ? TextBuilder.Get(TextCode.AddActivity_TitleEdit) : TextBuilder.Get(TextCode.AddActivity_TitleNew);
 
     private string _name = string.Empty;
     private string _classRoom = string.Empty;
@@ -53,13 +53,10 @@ public class AddActivityViewModel : ViewModelBase
         set => SetProperty(ref _maxStudents, value);
     }
 
-    public ObservableCollection<string> DaysOfWeek { get; } = new()
-    {
-        "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"
-    };
+    public ObservableCollection<DayOption> DaysOfWeek { get; } = new(DayOption.Week);
 
-    private string _selectedDay = "Lunes";
-    public string SelectedDay
+    private DayOption? _selectedDay = new(DayOfWeek.Monday);
+    public DayOption? SelectedDay
     {
         get => _selectedDay;
         set => SetProperty(ref _selectedDay, value);
@@ -186,8 +183,7 @@ public class AddActivityViewModel : ViewModelBase
             _name = activityToEdit.Name;
             _classRoom = activityToEdit.Classroom;
             _maxStudents = activityToEdit.MaxStudents;
-            string day = activityToEdit.Date.ToString("dddd", SpanishCulture);
-            _selectedDay = char.ToUpper(day[0]) + day.Substring(1);
+            _selectedDay = new DayOption(activityToEdit.Date.DayOfWeek);
             _selectedTime = activityToEdit.Date.ToString("HH:mm");
             ShowStudents(activityToEdit);
         }
@@ -230,7 +226,7 @@ public class AddActivityViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Error cargando usuarios: {ex.Message}");
+            MessageBox.Show(TextBuilder.Get(TextCode.Common_LoadUsersError, ex.Message));
         }
     }
 
@@ -266,7 +262,7 @@ public class AddActivityViewModel : ViewModelBase
             EnrolledStudents.Add(student);
 
         OccupancyText = activity.IsFull
-            ? $"{activity.Occupancy} · COMPLETA"
+            ? TextBuilder.Get(TextCode.Activities_OccupancyFull, activity.Occupancy)
             : activity.Occupancy;
     }
 
@@ -275,8 +271,8 @@ public class AddActivityViewModel : ViewModelBase
         if (SelectedEnrolledStudent is not { } student || !_editingActivityId.HasValue) return;
 
         MessageBoxResult confirm = MessageBox.Show(
-            $"¿Eliminar a \"{student.FullName}\" de esta clase?",
-            "Confirmar baja",
+            TextBuilder.Get(TextCode.AddActivity_RemoveStudentConfirm, student.FullName),
+            TextBuilder.Get(TextCode.AddActivity_RemoveStudentTitle),
             MessageBoxButton.YesNo,
             MessageBoxImage.Question);
 
@@ -287,7 +283,7 @@ public class AddActivityViewModel : ViewModelBase
             await _removeUserFromActivityUseCase.ExecuteAsync(student.Id, _editingActivityId.Value);
             WasSaved = true;
             await _waitlistPromotionService.OfferPromotionsAsync(_editingActivityId.Value);
-        }, "Error al eliminar al alumno");
+        }, TextBuilder.Get(TextCode.AddActivity_RemoveStudentError));
     }
 
     private async Task RemoveFromWaitlistAsync()
@@ -295,8 +291,8 @@ public class AddActivityViewModel : ViewModelBase
         if (SelectedWaitlistEntry is not { } entry || !_editingActivityId.HasValue) return;
 
         MessageBoxResult confirm = MessageBox.Show(
-            $"¿Quitar a \"{entry.FullName}\" de la lista de espera?",
-            "Confirmar baja de lista de espera",
+            TextBuilder.Get(TextCode.AddActivity_RemoveWaitlistConfirm, entry.FullName),
+            TextBuilder.Get(TextCode.AddActivity_RemoveWaitlistTitle),
             MessageBoxButton.YesNo,
             MessageBoxImage.Question);
 
@@ -306,7 +302,7 @@ public class AddActivityViewModel : ViewModelBase
         {
             await _removeFromWaitlistUseCase.ExecuteAsync(entry.UserId, _editingActivityId.Value);
             WasSaved = true;
-        }, "Error al quitar de la lista de espera");
+        }, TextBuilder.Get(TextCode.AddActivity_RemoveWaitlistError));
     }
 
     private async Task AddToWaitlistAsync()
@@ -323,9 +319,8 @@ public class AddActivityViewModel : ViewModelBase
             {
                 // Con plazas libres no tiene sentido esperar: se ofrece inscribirlo directamente
                 MessageBoxResult answer = MessageBox.Show(
-                    $"La clase todavía tiene plazas libres ({current.Occupancy}).\n\n" +
-                    $"¿Inscribir directamente a {user.FullName}?",
-                    "Hay plazas libres",
+                    TextBuilder.Get(TextCode.AddActivity_FreeSeatsMessage, current.Occupancy, user.FullName),
+                    TextBuilder.Get(TextCode.AddActivity_FreeSeatsTitle),
                     MessageBoxButton.YesNo,
                     MessageBoxImage.Question);
 
@@ -340,7 +335,7 @@ public class AddActivityViewModel : ViewModelBase
 
             WasSaved = true;
             SelectedWaitlistCandidate = null;
-        }, "Error al apuntar a la lista de espera");
+        }, TextBuilder.Get(TextCode.AddActivity_AddToWaitlistError));
     }
 
     private async Task RunAsync(Func<Task> action, string errorTitle)
@@ -352,11 +347,11 @@ public class AddActivityViewModel : ViewModelBase
         }
         catch (DomainException ex)
         {
-            MessageBox.Show(ex.Message, "Aviso", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(ex.Message, TextBuilder.Get(TextCode.Common_Warning), MessageBoxButton.OK, MessageBoxImage.Warning);
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"{errorTitle}: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(TextBuilder.Get(TextCode.Common_ErrorWithDetail, errorTitle, ex.Message), TextBuilder.Get(TextCode.Common_Error), MessageBoxButton.OK, MessageBoxImage.Error);
         }
         finally
         {
@@ -367,7 +362,7 @@ public class AddActivityViewModel : ViewModelBase
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Error al actualizar la ficha: {ex.Message}");
+                MessageBox.Show(TextBuilder.Get(TextCode.AddActivity_RefreshError, ex.Message));
             }
             CommandManager.InvalidateRequerySuggested();
         }
@@ -379,7 +374,7 @@ public class AddActivityViewModel : ViewModelBase
             && !string.IsNullOrWhiteSpace(Name)
             && SelectedTutor != null
             && !string.IsNullOrWhiteSpace(Classroom)
-            && !string.IsNullOrWhiteSpace(SelectedDay)
+            && SelectedDay != null
             && !string.IsNullOrWhiteSpace(SelectedTime)
             && MaxStudents > 0;
     }
@@ -390,7 +385,7 @@ public class AddActivityViewModel : ViewModelBase
         try
         {
             ActivityDateCalculator dateCalculator = new ActivityDateCalculator();
-            DateTime date = dateCalculator.GetNextOccurrence(SelectedDay, SelectedTime);
+            DateTime date = dateCalculator.GetNextOccurrence(SelectedDay!.Day, SelectedTime);
 
             if (_editingActivityId.HasValue)
             {
@@ -425,15 +420,15 @@ public class AddActivityViewModel : ViewModelBase
         }
         catch (DuplicateEntityException ex)
         {
-            MessageBox.Show(ex.Message, "Actividad duplicada", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(ex.Message, TextBuilder.Get(TextCode.AddActivity_DuplicateTitle), MessageBoxButton.OK, MessageBoxImage.Warning);
         }
         catch (DomainException ex)
         {
-            MessageBox.Show(ex.Message, "No se puede guardar", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(ex.Message, TextBuilder.Get(TextCode.Common_CannotSave), MessageBoxButton.OK, MessageBoxImage.Warning);
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Error al guardar la actividad: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(TextBuilder.Get(TextCode.AddActivity_SaveError, ex.Message), TextBuilder.Get(TextCode.Common_Error), MessageBoxButton.OK, MessageBoxImage.Error);
         }
         finally
         {

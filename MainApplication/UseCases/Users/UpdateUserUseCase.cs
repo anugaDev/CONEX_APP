@@ -3,6 +3,7 @@ using CONEX_APP.Domain.Exceptions;
 using CONEX_APP.Domain.Interfaces;
 using CONEX_APP.MainApplication.DTOs;
 using CONEX_APP.MainApplication.UseCases.Registrations;
+using CONEX_APP.Localization;
 
 namespace CONEX_APP.MainApplication.UseCases.Users;
 
@@ -22,10 +23,10 @@ public class UpdateUserUseCase
         bool exists = await _userRepository.ExistsAsync(dto.IdCard, dto.Name, dto.Surname, dto.SecondSurname, excludeId: dto.Id);
         if (exists)
             throw new DuplicateEntityException(
-                $"Ya existe otro usuario con el mismo DNI o nombre completo: {dto.Name} {dto.Surname} {dto.SecondSurname}".Trim());
+                TextBuilder.Get(TextCode.Error_DuplicateUserOther, $"{dto.Name} {dto.Surname} {dto.SecondSurname}").Trim());
 
         User current = await _userRepository.GetByIdAsync(dto.Id)
-            ?? throw new DomainException("El usuario ya no existe. Puede que se haya borrado.");
+            ?? throw new DomainException(TextBuilder.Get(TextCode.Error_UserNoLongerExists));
 
         HashSet<int> currentActivityIds = current.Activities.Select(a => a.Id).ToHashSet();
         IEnumerable<int> newActivityIds = dto.SelectedActivityIds.Where(id => !currentActivityIds.Contains(id));

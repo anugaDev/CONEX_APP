@@ -2,12 +2,13 @@ using CONEX_APP.MainApplication.DTOs;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
+using CONEX_APP.Localization;
 
 namespace CONEX_APP.Presentation.Helpers.Reports;
 
 public class UserBadgeGenerator : UserDocumentBase
 {
-    private const string FilePrefix = "Carnet_Usuario";
+    private static string FilePrefix => TextBuilder.Get(TextCode.Badge_FilePrefix);
     private const float BadgeWidthMm = 85.6f;
     private const float BadgeHeightMm = 53.98f;
     private const float BadgeMarginMm = 4f;
@@ -71,7 +72,7 @@ public class UserBadgeGenerator : UserDocumentBase
     private void RenderCardNumber(ColumnDescriptor col, UserDto user)
     {
         col.Item().AlignCenter()
-            .Text($"Nº Carnet: {user.Id}")
+            .Text(TextBuilder.Get(TextCode.Badge_Number, user.Id))
             .FontSize(NumberFontSize).FontColor(ColorTextMuted);
     }
 }

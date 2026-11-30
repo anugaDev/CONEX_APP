@@ -1,6 +1,7 @@
 using CONEX_APP.Domain.Entities;
 using CONEX_APP.Domain.Exceptions;
 using CONEX_APP.Domain.Interfaces;
+using CONEX_APP.Localization;
 
 namespace CONEX_APP.MainApplication.UseCases.Registrations;
 
@@ -16,7 +17,7 @@ public class EnrollUserUseCase
     public async Task ExecuteAsync(int userId, int activityId)
     {
         Activity activity = await _activityRepository.GetByIdAsync(activityId)
-            ?? throw new DomainException("La clase ya no existe. Puede que se haya borrado.");
+            ?? throw new DomainException(TextBuilder.Get(TextCode.Error_ActivityNoLongerExists));
 
         bool alreadyEnrolled = activity.Students.Any(s => s.Id == userId);
         if (!alreadyEnrolled && activity.IsFull)

@@ -3,6 +3,7 @@ using CONEX_APP.Domain.Exceptions;
 using CONEX_APP.Domain.Interfaces;
 using CONEX_APP.MainApplication.DTOs;
 using CONEX_APP.MainApplication.UseCases.Registrations;
+using CONEX_APP.Localization;
 
 namespace CONEX_APP.MainApplication.UseCases.Users;
 
@@ -22,7 +23,7 @@ public class CreateUserUseCase
         bool exists = await _userRepository.ExistsAsync(dto.IdCard, dto.Name, dto.Surname, dto.SecondSurname);
         if (exists)
             throw new DuplicateEntityException(
-                $"Ya existe un usuario con el mismo DNI o nombre completo: {dto.Name} {dto.Surname} {dto.SecondSurname}".Trim());
+                TextBuilder.Get(TextCode.Error_DuplicateUser, $"{dto.Name} {dto.Surname} {dto.SecondSurname}").Trim());
 
         await EnrollmentRules.EnsureCapacityAsync(_activityRepository, dto.SelectedActivityIds);
 

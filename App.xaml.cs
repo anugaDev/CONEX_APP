@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Markup;
 using CONEX_APP.Infrastructure.Data;
 using CONEX_APP.Presentation.Views;
+using CONEX_APP.Localization;
 
 namespace CONEX_APP;
 
@@ -10,7 +11,10 @@ public partial class App : System.Windows.Application
 {
     protected override void OnStartup(StartupEventArgs e)
     {
-        UseSpanishCulture();
+        ApplyLanguageCulture();
+#if DEBUG
+        WarnAboutMissingTexts();
+#endif
 
         base.OnStartup(e);
 
@@ -25,8 +29,8 @@ public partial class App : System.Windows.Application
         catch (Exception ex)
         {
             MessageBox.Show(
-                $"No se ha podido preparar la base de datos:\n\n{ex.Message}\n\nRuta: {DatabasePaths.CurrentDatabasePath}",
-                "Error de base de datos",
+                TextBuilder.Get(TextCode.App_DatabaseErrorMessage, ex.Message, DatabasePaths.CurrentDatabasePath),
+                TextBuilder.Get(TextCode.App_DatabaseErrorTitle),
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
             Shutdown(1);
@@ -36,12 +40,8 @@ public partial class App : System.Windows.Application
         if (database.MigratedFrom != null)
         {
             MessageBox.Show(
-                "La base de datos se ha trasladado a su nueva ubicación:\n\n" +
-                $"{database.DatabasePath}\n\n" +
-                "Se ha copiado desde:\n\n" +
-                $"{database.MigratedFrom}\n\n" +
-                "El fichero antiguo se conserva, pero la aplicación ya no lo usa.",
-                "Base de datos trasladada",
+                TextBuilder.Get(TextCode.App_DatabaseMovedMessage, database.DatabasePath, database.MigratedFrom),
+                TextBuilder.Get(TextCode.App_DatabaseMovedTitle),
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
         }
@@ -51,20 +51,34 @@ public partial class App : System.Windows.Application
         window.Show();
     }
 
-    // Fechas, días de la semana y monedas en castellano en toda la aplicación, sea cual sea el idioma de Windows.
+    // Fechas, días de la semana y monedas según el idioma de la aplicación (TextBuilder), sea cual sea el de Windows.
     // WPF no usa la cultura del sistema en los Binding con StringFormat (por defecto usa en-US),
     // por eso además hay que cambiar la propiedad Language de todos los elementos.
-    private static void UseSpanishCulture()
+    private static void ApplyLanguageCulture()
     {
-        CultureInfo spanish = CultureInfo.GetCultureInfo("es-ES");
+        CultureInfo culture = TextBuilder.Culture;
 
-        CultureInfo.DefaultThreadCurrentCulture = spanish;
-        CultureInfo.DefaultThreadCurrentUICulture = spanish;
-        Thread.CurrentThread.CurrentCulture = spanish;
-        Thread.CurrentThread.CurrentUICulture = spanish;
+        CultureInfo.DefaultThreadCurrentCulture = culture;
+        CultureInfo.DefaultThreadCurrentUICulture = culture;
+        Thread.CurrentThread.CurrentCulture = culture;
+        Thread.CurrentThread.CurrentUICulture = culture;
 
         FrameworkElement.LanguageProperty.OverrideMetadata(
             typeof(FrameworkElement),
-            new FrameworkPropertyMetadata(XmlLanguage.GetLanguage(spanish.IetfLanguageTag)));
+            new FrameworkPropertyMetadata(XmlLanguage.GetLanguage(culture.IetfLanguageTag)));
     }
+
+#if DEBUG
+    // Aviso para desarrollo: algún TextCode no tiene texto en algún idioma.
+    private static void WarnAboutMissingTexts()
+    {
+        IReadOnlyDictionary<Language, IReadOnlyList<TextCode>> missing = TextBuilder.GetMissingCodes();
+        if (missing.Count == 0) return;
+
+        string detail = string.Join("\n\n", missing.Select(entry =>
+            $"{entry.Key}:\n{string.Join(", ", entry.Value)}"));
+        MessageBox.Show($"Missing texts (TextCode without translation):\n\n{detail}", "Localization",
+            MessageBoxButton.OK, MessageBoxImage.Warning);
+    }
+#endif
 }

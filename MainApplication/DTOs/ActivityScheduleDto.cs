@@ -1,4 +1,5 @@
 using System.Globalization;
+using CONEX_APP.Localization;
 
 namespace CONEX_APP.MainApplication.DTOs;
 
@@ -10,8 +11,6 @@ public class EnrolledStudentDto
 
 public class ActivityScheduleDto
 {
-    private static readonly CultureInfo SpanishCulture = CultureInfo.GetCultureInfo("es-ES");
-
     public int Id { get; set; }
 
     public string Name { get; set; } = string.Empty;
@@ -32,14 +31,14 @@ public class ActivityScheduleDto
 
     public string Occupancy => HasCapacityLimit
         ? $"{EnrolledStudentsCount} / {MaxStudents}"
-        : $"{EnrolledStudentsCount} / sin límite";
+        : TextBuilder.Get(TextCode.Activities_OccupancyUnlimited, EnrolledStudentsCount);
 
     public bool IsFull => HasCapacityLimit && EnrolledStudentsCount >= MaxStudents;
 
-    public string Schedule => Date.ToString("dddd HH:mm", SpanishCulture);
+    public string Schedule => Date.ToString("dddd HH:mm", TextBuilder.Culture);
 
     public string DisplayLabel => IsFull
-        ? $"{Name} — COMPLETA ({WaitlistCount} en espera)"
+        ? TextBuilder.Get(TextCode.Activities_DisplayLabelFull, Name, WaitlistCount)
         : $"{Name} ({Occupancy})";
 
     public List<EnrolledStudentDto> EnrolledStudents { get; set; } = new();

@@ -3,6 +3,7 @@ using CONEX_APP.MainApplication.DTOs;
 using CONEX_APP.MainApplication.UseCases.Settings;
 using CONEX_APP.Presentation.Commands;
 using CONEX_APP.Presentation.ViewModels;
+using CONEX_APP.Localization;
 
 namespace CONEX_APP.Presentation.ViewModels.Settings;
 
@@ -64,7 +65,7 @@ public class SettingsViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            StatusMessage = $"Error al cargar la configuración: {ex.Message}";
+            StatusMessage = TextBuilder.Get(TextCode.Settings_LoadError, ex.Message);
         }
     }
 
@@ -74,7 +75,7 @@ public class SettingsViewModel : ViewModelBase
         {
             if (RenewalPeriodMonths <= 0)
             {
-                StatusMessage = "El período de renovación debe ser mayor que cero.";
+                StatusMessage = TextBuilder.Get(TextCode.Settings_InvalidPeriod);
                 return;
             }
 
@@ -86,11 +87,11 @@ public class SettingsViewModel : ViewModelBase
             };
 
             await _saveSettingsUseCase.ExecuteAsync(dto);
-            StatusMessage = "✔ Configuración guardada correctamente.";
+            StatusMessage = TextBuilder.Get(TextCode.Settings_Saved);
         }
         catch (Exception ex)
         {
-            StatusMessage = $"Error al guardar: {ex.Message}";
+            StatusMessage = TextBuilder.Get(TextCode.Settings_SaveError, ex.Message);
         }
     }
 }

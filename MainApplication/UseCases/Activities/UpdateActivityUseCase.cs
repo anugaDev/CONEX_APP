@@ -2,6 +2,7 @@ using CONEX_APP.Domain.Entities;
 using CONEX_APP.Domain.Exceptions;
 using CONEX_APP.Domain.Interfaces;
 using CONEX_APP.MainApplication.DTOs;
+using CONEX_APP.Localization;
 
 namespace CONEX_APP.MainApplication.UseCases.Activities;
 
@@ -19,18 +20,17 @@ public class UpdateActivityUseCase
         bool exists = await _activityRepository.ExistsAsync(dto.Name, excludeId: dto.Id);
         if (exists)
             throw new DuplicateEntityException(
-                $"Ya existe otra actividad con el nombre \"{dto.Name}\".");
+                TextBuilder.Get(TextCode.Error_DuplicateActivityOther, dto.Name));
 
         Activity current = await _activityRepository.GetByIdAsync(dto.Id)
-            ?? throw new DomainException("La clase ya no existe. Puede que se haya borrado.");
+            ?? throw new DomainException(TextBuilder.Get(TextCode.Error_ActivityNoLongerExists));
 
         if (dto.MaxStudents < 0)
-            throw new DomainException("El aforo máximo no puede ser negativo.");
+            throw new DomainException(TextBuilder.Get(TextCode.Error_NegativeCapacity));
 
         if (dto.MaxStudents > 0 && dto.MaxStudents < current.Students.Count)
             throw new DomainException(
-                $"El aforo no puede ser menor que el número de alumnos inscritos ({current.Students.Count}). " +
-                "Quita alumnos de la clase antes de reducirlo.");
+                TextBuilder.Get(TextCode.Error_CapacityBelowEnrolled, current.Students.Count));
 
         Activity activity = new Activity
         {

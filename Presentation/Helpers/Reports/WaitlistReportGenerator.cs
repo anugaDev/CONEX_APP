@@ -2,13 +2,14 @@ using CONEX_APP.MainApplication.DTOs;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
+using CONEX_APP.Localization;
 
 namespace CONEX_APP.Presentation.Helpers.Reports;
 
 public class WaitlistReportGenerator : PdfReportBase
 {
-    protected override string ReportTitle => "Listas de Espera";
-    protected override string FilePrefix => "Listas_Espera";
+    protected override string ReportTitle => TextBuilder.Get(TextCode.Report_WaitlistsTitle);
+    protected override string FilePrefix => TextBuilder.Get(TextCode.Report_WaitlistsFilePrefix);
     protected override PageSize PageSize => PageSizes.A4;
 
     public string GenerateReport(List<ActivityWaitlistDto> waitlists) =>
@@ -20,7 +21,7 @@ public class WaitlistReportGenerator : PdfReportBase
         {
             if (waitlists.Count == 0)
             {
-                column.Item().Text("No hay nadie en ninguna lista de espera.").Italic().FontColor(Colors.Grey.Darken1);
+                column.Item().Text(TextBuilder.Get(TextCode.Report_WaitlistsEmpty)).Italic().FontColor(Colors.Grey.Darken1);
                 return;
             }
 
@@ -36,7 +37,7 @@ public class WaitlistReportGenerator : PdfReportBase
         block.Item().PaddingBottom(5).Text(text =>
         {
             text.Span($"{activity.Name} - {activity.Tutor}").FontSize(14).SemiBold().FontColor(Colors.Blue.Darken2);
-            text.Span($"\nAula: {activity.Classroom} | Horario: {activity.Schedule} | Plazas: {activity.Occupancy} | En espera: {waitlist.Entries.Count}")
+            text.Span(TextBuilder.Get(TextCode.Report_WaitlistClassInfo, activity.Classroom, activity.Schedule, activity.Occupancy, waitlist.Entries.Count))
                 .FontSize(10).FontColor(Colors.Grey.Darken3);
         });
 
@@ -51,9 +52,9 @@ public class WaitlistReportGenerator : PdfReportBase
 
             table.Header(header =>
             {
-                header.Cell().Element(CompactHeaderCell).Text("Nº");
-                header.Cell().Element(CompactHeaderCell).Text("Persona");
-                header.Cell().Element(CompactHeaderCell).Text("Apuntada el");
+                header.Cell().Element(CompactHeaderCell).Text(TextBuilder.Get(TextCode.Common_Number));
+                header.Cell().Element(CompactHeaderCell).Text(TextBuilder.Get(TextCode.Report_Person));
+                header.Cell().Element(CompactHeaderCell).Text(TextBuilder.Get(TextCode.Report_JoinedAt));
             });
 
             foreach (WaitlistEntryDto entry in waitlist.Entries)

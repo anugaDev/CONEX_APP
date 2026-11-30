@@ -2,6 +2,7 @@ using CONEX_APP.Domain.Entities;
 using CONEX_APP.Domain.Interfaces;
 using CONEX_APP.Infrastructure.Data.Context;
 using Microsoft.EntityFrameworkCore;
+using CONEX_APP.Localization;
 
 namespace CONEX_APP.Infrastructure.Repositories;
 
@@ -64,7 +65,7 @@ public class UserRepository : IUserRepository
         await using AppDbContext context = _contextFactory.Create();
 
         User trackedUser = await context.Users.Include(u => u.Activities).FirstOrDefaultAsync(u => u.Id == user.Id)
-            ?? throw new InvalidOperationException($"Usuario con Id {user.Id} no encontrado.");
+            ?? throw new InvalidOperationException(TextBuilder.Get(TextCode.Error_UserNotFoundById, user.Id));
 
         trackedUser.Name = user.Name;
         trackedUser.Surname = user.Surname;

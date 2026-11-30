@@ -2,21 +2,20 @@ using CONEX_APP.MainApplication.DTOs;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
+using CONEX_APP.Localization;
 
 namespace CONEX_APP.Presentation.Helpers.Reports;
 
 public class UserRegistrationFormGenerator : UserDocumentBase
 {
-    private const string FilePrefix = "Hoja_Inscripcion";
-    private const string DocumentTitle = "HOJA DE INSCRIPCIÓN";
-    private const string SectionPersonal = "DATOS PERSONALES";
-    private const string SectionActivities = "ACTIVIDADES INSCRITAS";
-    private const string SectionSignature = "DECLARACIÓN Y FIRMA";
-    private const string SignatureDisclaimer =
-        "El/la abajo firmante declara que los datos facilitados son verídicos y acepta " +
-        "las condiciones de participación de la Asociación CONEX.";
-    private const string NoActivitiesText = "Sin actividades inscritas.";
-    private const string ActivityItemFormat = "• ID de actividad: {0}";
+    private static string FilePrefix => TextBuilder.Get(TextCode.RegForm_FilePrefix);
+    private static string DocumentTitle => TextBuilder.Get(TextCode.RegForm_Title);
+    private static string SectionPersonal => TextBuilder.Get(TextCode.RegForm_SectionPersonal);
+    private static string SectionActivities => TextBuilder.Get(TextCode.RegForm_SectionActivities);
+    private static string SectionSignature => TextBuilder.Get(TextCode.RegForm_SectionSignature);
+    private static string SignatureDisclaimer => TextBuilder.Get(TextCode.RegForm_Disclaimer);
+    private static string NoActivitiesText => TextBuilder.Get(TextCode.RegForm_NoActivities);
+    private static string ActivityItemFormat => TextBuilder.Get(TextCode.RegForm_ActivityItem);
 
     private const int LogoWidthPt = 55;
     private const int DateColumnWidthPt = 110;
@@ -61,7 +60,7 @@ public class UserRegistrationFormGenerator : UserDocumentBase
         row.ConstantItem(LogoWidthPt).Image(logoBytes);
         row.RelativeItem().PaddingLeft(15).Column(RenderTitleBlock);
         row.ConstantItem(DateColumnWidthPt).AlignRight().AlignBottom()
-            .Text($"Fecha: {DateTime.Now:dd/MM/yyyy}")
+            .Text(TextBuilder.Get(TextCode.RegForm_Date, DateTime.Now))
             .FontSize(FontSizeMd).FontColor(ColorTextSubtle);
     }
 
@@ -97,33 +96,33 @@ public class UserRegistrationFormGenerator : UserDocumentBase
     {
         col.Item().Row(row =>
         {
-            row.RelativeItem(3).Column(c => RenderLabeledField(c, "Nombre", user.Name));
+            row.RelativeItem(3).Column(c => RenderLabeledField(c, TextBuilder.Get(TextCode.Common_Name), user.Name));
             row.ConstantItem(FieldGutterPt);
-            row.RelativeItem(3).Column(c => RenderLabeledField(c, "Primer apellido", user.Surname));
+            row.RelativeItem(3).Column(c => RenderLabeledField(c, TextBuilder.Get(TextCode.Pdf_FirstSurname), user.Surname));
             row.ConstantItem(FieldGutterPt);
-            row.RelativeItem(3).Column(c => RenderLabeledField(c, "Segundo apellido", user.SecondSurname));
+            row.RelativeItem(3).Column(c => RenderLabeledField(c, TextBuilder.Get(TextCode.Pdf_SecondSurname), user.SecondSurname));
         });
 
         col.Item().PaddingTop(10).Row(row =>
         {
-            row.RelativeItem(2).Column(c => RenderLabeledField(c, "DNI / NIE", user.IdCard));
+            row.RelativeItem(2).Column(c => RenderLabeledField(c, TextBuilder.Get(TextCode.Pdf_IdCardNie), user.IdCard));
             row.ConstantItem(FieldGutterPt);
-            row.RelativeItem(2).Column(c => RenderLabeledField(c, "Teléfono", user.Phone));
+            row.RelativeItem(2).Column(c => RenderLabeledField(c, TextBuilder.Get(TextCode.Common_Phone), user.Phone));
             row.ConstantItem(FieldGutterPt);
-            row.RelativeItem(3).Column(c => RenderLabeledField(c, "Correo electrónico", user.Email));
+            row.RelativeItem(3).Column(c => RenderLabeledField(c, TextBuilder.Get(TextCode.Pdf_Email), user.Email));
         });
 
         col.Item().PaddingTop(10).Row(row =>
         {
-            row.RelativeItem(3).Column(c => RenderLabeledField(c, "Dirección", user.Address));
+            row.RelativeItem(3).Column(c => RenderLabeledField(c, TextBuilder.Get(TextCode.Pdf_Address), user.Address));
             row.ConstantItem(FieldGutterPt);
-            row.RelativeItem(2).Column(c => RenderLabeledField(c, "Localidad", user.Location));
+            row.RelativeItem(2).Column(c => RenderLabeledField(c, TextBuilder.Get(TextCode.Pdf_Town), user.Location));
         });
 
         col.Item().PaddingTop(12).Row(row =>
         {
-            row.ConstantItem(CheckboxWidthPt).Row(r => RenderCheckbox(r, "Socio", user.IsPartner));
-            row.ConstantItem(CheckboxWidthPt).Row(r => RenderCheckbox(r, "Tutor", user.IsTutor));
+            row.ConstantItem(CheckboxWidthPt).Row(r => RenderCheckbox(r, TextBuilder.Get(TextCode.Common_Partner), user.IsPartner));
+            row.ConstantItem(CheckboxWidthPt).Row(r => RenderCheckbox(r, TextBuilder.Get(TextCode.Common_Tutor), user.IsTutor));
         });
     }
 
@@ -171,10 +170,10 @@ public class UserRegistrationFormGenerator : UserDocumentBase
                 .Text(SignatureDisclaimer)
                 .FontSize(FontSizeMd).FontColor(ColorTextMuted);
 
-            RenderSignatureRow(inner, "Firma del interesado/a", "Firma y sello de la asociación");
+            RenderSignatureRow(inner, TextBuilder.Get(TextCode.Pdf_MemberSignature), TextBuilder.Get(TextCode.RegForm_AssociationSignature));
         });
     }
 
     private string BuildFooterText(UserDto user)
-        => $"Nº de socio: {user.Id}  |  Generado el {DateTime.Now:dd/MM/yyyy HH:mm}";
+        => TextBuilder.Get(TextCode.RegForm_Footer, user.Id, DateTime.Now);
 }

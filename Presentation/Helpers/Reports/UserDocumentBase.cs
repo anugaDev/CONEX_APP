@@ -2,12 +2,13 @@ using System.IO;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
+using CONEX_APP.Localization;
 
 namespace CONEX_APP.Presentation.Helpers.Reports;
 
 public abstract class UserDocumentBase
 {
-    protected const string AssociationName = "Asociación CONEX";
+    protected static string AssociationName => TextBuilder.Get(TextCode.Pdf_AssociationName);
     protected const string LogoResourceUri =
         "pack://application:,,,/Presentation/Resources/Images/conex_logo.png";
 
@@ -54,7 +55,7 @@ public abstract class UserDocumentBase
             System.Windows.Application.GetResourceStream(uri);
 
         if (resource == null)
-            throw new FileNotFoundException("No se encontró el logo de CONEX.");
+            throw new FileNotFoundException(TextBuilder.Get(TextCode.Error_LogoNotFound));
 
         using MemoryStream ms = new MemoryStream();
         resource.Stream.CopyTo(ms);

@@ -9,6 +9,7 @@ using CONEX_APP.Presentation.Commands;
 using CONEX_APP.Presentation.Helpers;
 using CONEX_APP.Presentation.Services;
 using AddActivityWindow = CONEX_APP.Presentation.Views.Activities.AddActivityWindow;
+using CONEX_APP.Localization;
 
 namespace CONEX_APP.Presentation.ViewModels.Activities;
 
@@ -107,7 +108,7 @@ public class ActivityScheduleViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Error cargando actividades: {ex.Message}");
+            MessageBox.Show(TextBuilder.Get(TextCode.Activities_LoadError, ex.Message));
         }
     }
 
@@ -116,12 +117,12 @@ public class ActivityScheduleViewModel : ViewModelBase
         if (SelectedActivity is not { } activity) return;
 
         string details = activity.EnrolledStudentsCount > 0 || activity.WaitlistCount > 0
-            ? $"\n\nSe darán de baja sus {activity.EnrolledStudentsCount} alumnos y se borrará su lista de espera ({activity.WaitlistCount})."
+            ? TextBuilder.Get(TextCode.Activities_DeleteDetails, activity.EnrolledStudentsCount, activity.WaitlistCount)
             : string.Empty;
 
         MessageBoxResult result = MessageBox.Show(
-            $"¿Seguro que quieres eliminar la clase \"{activity.Name}\"?{details}",
-            "Confirmar Eliminación",
+            TextBuilder.Get(TextCode.Activities_DeleteConfirm, activity.Name, details),
+            TextBuilder.Get(TextCode.Common_ConfirmDeletion),
             MessageBoxButton.YesNo,
             MessageBoxImage.Warning);
 
@@ -133,7 +134,7 @@ public class ActivityScheduleViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Error al eliminar la clase: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(TextBuilder.Get(TextCode.Activities_DeleteError, ex.Message), TextBuilder.Get(TextCode.Common_Error), MessageBoxButton.OK, MessageBoxImage.Error);
         }
 
         await LoadActivitiesAsync();
@@ -157,7 +158,7 @@ public class ActivityScheduleViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Error al generar el PDF: {ex.Message}", "Error",
+            MessageBox.Show(TextBuilder.Get(TextCode.Common_PdfError, ex.Message), TextBuilder.Get(TextCode.Common_Error),
                 MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }

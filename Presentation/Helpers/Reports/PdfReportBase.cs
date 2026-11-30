@@ -3,6 +3,7 @@ using System.IO;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
+using CONEX_APP.Localization;
 
 namespace CONEX_APP.Presentation.Helpers.Reports;
 
@@ -44,7 +45,7 @@ public abstract class PdfReportBase
             row.RelativeItem().Column(column =>
             {
                 column.Item().Text(ReportTitle).FontSize(24).SemiBold().FontColor(Colors.Blue.Darken2);
-                column.Item().PaddingTop(5).Text($"Generado el: {DateTime.Now:dd/MM/yyyy HH:mm}").FontSize(10).FontColor(Colors.Grey.Darken1);
+                column.Item().PaddingTop(5).Text(TextBuilder.Get(TextCode.Pdf_GeneratedAt, DateTime.Now)).FontSize(10).FontColor(Colors.Grey.Darken1);
             }));
     }
 
@@ -52,9 +53,9 @@ public abstract class PdfReportBase
     {
         page.Footer().AlignCenter().Text(x =>
         {
-            x.Span("Página ");
+            x.Span(TextBuilder.Get(TextCode.Pdf_Page));
             x.CurrentPageNumber();
-            x.Span(" de ");
+            x.Span(TextBuilder.Get(TextCode.Pdf_Of));
             x.TotalPages();
         });
     }

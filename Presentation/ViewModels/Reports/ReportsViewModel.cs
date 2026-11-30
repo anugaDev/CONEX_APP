@@ -3,6 +3,7 @@ using CONEX_APP.MainApplication.DTOs;
 using CONEX_APP.Presentation.Commands;
 using CONEX_APP.Presentation.Helpers.Reports;
 using CONEX_APP.Presentation.Services;
+using CONEX_APP.Localization;
 
 namespace CONEX_APP.Presentation.ViewModels.Reports;
 
@@ -33,14 +34,14 @@ public class ReportsViewModel : ViewModelBase
     {
         IEnumerable<UserDto> users = await _services.GetUsers.ExecuteAsync();
         List<UserDto> partners = users.Where(u => u.IsPartner).OrderBy(u => u.Name).ToList();
-        return new UserListReportGenerator("Listado de Socios", "Listado_Socios").GenerateReport(partners);
+        return new UserListReportGenerator(TextBuilder.Get(TextCode.Report_PartnersTitle), TextBuilder.Get(TextCode.Report_PartnersFilePrefix)).GenerateReport(partners);
     });
 
     private Task PrintTutorsAsync() => GenerateAsync(async () =>
     {
         IEnumerable<UserDto> users = await _services.GetUsers.ExecuteAsync();
         List<UserDto> tutors = users.Where(u => u.IsTutor).OrderBy(u => u.Name).ToList();
-        return new UserListReportGenerator("Listado de Enseñantes", "Listado_Enseñantes").GenerateReport(tutors);
+        return new UserListReportGenerator(TextBuilder.Get(TextCode.Report_TutorsTitle), TextBuilder.Get(TextCode.Report_TutorsFilePrefix)).GenerateReport(tutors);
     });
 
     private Task PrintTotalClassesAsync() => GenerateAsync(async () =>
@@ -74,7 +75,7 @@ public class ReportsViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            System.Windows.MessageBox.Show($"Error al generar el listado: {ex.Message}");
+            System.Windows.MessageBox.Show(TextBuilder.Get(TextCode.Reports_GenerateError, ex.Message));
         }
     }
 }

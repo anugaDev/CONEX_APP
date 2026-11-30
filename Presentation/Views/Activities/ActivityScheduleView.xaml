@@ -1,6 +1,7 @@
 <UserControl x:Class="CONEX_APP.Presentation.Views.Activities.ActivityScheduleView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:CONEX_APP.Localization">
     <Grid Margin="10">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -16,25 +17,25 @@
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
             <StackPanel Grid.Column="0" Orientation="Horizontal">
-                <Button Content="Atrás" Command="{Binding GoBackCommand}" Width="80" Padding="5" Margin="0,0,20,0"/>
-                <TextBlock Text="Tabla de Clases y Actividades" FontSize="24" FontWeight="Bold" VerticalAlignment="Center"/>
+                <Button Content="{loc:Text Common_Back}" Command="{Binding GoBackCommand}" Width="80" Padding="5" Margin="0,0,20,0"/>
+                <TextBlock Text="{loc:Text Activities_Header}" FontSize="24" FontWeight="Bold" VerticalAlignment="Center"/>
             </StackPanel>
-            <Button Grid.Column="1" Content="Ir a Usuarios ➔" Command="{Binding GoToUsersCommand}" 
+            <Button Grid.Column="1" Content="{loc:Text Activities_GoToUsers}" Command="{Binding GoToUsersCommand}" 
                     HorizontalAlignment="Right" Padding="15,5" 
                     Background="#28A745" Foreground="White" FontWeight="Bold"/>
         </Grid>
         
         <!-- Barra de acciones -->
         <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,10">
-            <Button Content="Añadir Nueva Actividad" Command="{Binding OpenAddUserWindowCommand}" 
+            <Button Content="{loc:Text Activities_Add}" Command="{Binding OpenAddUserWindowCommand}" 
                     Padding="10,5" Margin="0,0,10,0" 
                     Background="#007ACC" Foreground="White" FontWeight="Bold"/>
                     
-            <Button Content="Eliminar Clase" Command="{Binding DeleteActivityCommand}" 
+            <Button Content="{loc:Text Activities_Delete}" Command="{Binding DeleteActivityCommand}" 
                     Padding="10,5" Margin="0,0,10,0"
                     Background="#CC0000" Foreground="White" FontWeight="Bold"/>
                     
-            <Button Content="🖨️ Imprimir Hoja Asistencia" Command="{Binding PrintAttendanceCommand}" 
+            <Button Content="{loc:Text Activities_PrintAttendance}" Command="{Binding PrintAttendanceCommand}" 
                     Padding="10,5" 
                     Background="#6C757D" Foreground="White" FontWeight="Bold"/>
         </StackPanel>
@@ -48,11 +49,11 @@
             <TextBox Grid.Column="0"
                      Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                      Padding="8,5" FontSize="14"
-                     ToolTip="Buscar por nombre de actividad, tutor o aula..."/>
+                     ToolTip="{loc:Text Activities_SearchTooltip}"/>
             <Button Grid.Column="1" Content="✕" Width="32"
                     Command="{Binding ClearSearchCommand}"
                     Padding="5" Margin="4,0,0,0"
-                    ToolTip="Limpiar búsqueda"/>
+                    ToolTip="{loc:Text Common_ClearSearch}"/>
         </Grid>
 
         <!-- Tabla de actividades -->
@@ -69,13 +70,13 @@
                 </Style>
             </DataGrid.RowStyle>
             <DataGrid.Columns>
-                <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="40"/>
-                <DataGridTextColumn Header="Nombre de Actividad" Binding="{Binding Name}" Width="*"/>
-                <DataGridTextColumn Header="Tutor" Binding="{Binding Tutor}" Width="*"/>
-                <DataGridTextColumn Header="Aula" Binding="{Binding Classroom}" Width="100"/>
-                <DataGridTextColumn Header="Día y Hora" Binding="{Binding Schedule}" SortMemberPath="Date" Width="150"/>
-                <DataGridTextColumn Header="Apuntados / Máx" Binding="{Binding Occupancy}" Width="130"/>
-                <DataGridTemplateColumn Header="En espera" Width="90">
+                <DataGridTextColumn Header="{loc:Text Common_Id}" Binding="{Binding Id}" Width="40"/>
+                <DataGridTextColumn Header="{loc:Text Common_ActivityName}" Binding="{Binding Name}" Width="*"/>
+                <DataGridTextColumn Header="{loc:Text Common_Tutor}" Binding="{Binding Tutor}" Width="*"/>
+                <DataGridTextColumn Header="{loc:Text Common_Classroom}" Binding="{Binding Classroom}" Width="100"/>
+                <DataGridTextColumn Header="{loc:Text Activities_ColSchedule}" Binding="{Binding Schedule}" SortMemberPath="Date" Width="150"/>
+                <DataGridTextColumn Header="{loc:Text Activities_ColOccupancy}" Binding="{Binding Occupancy}" Width="130"/>
+                <DataGridTemplateColumn Header="{loc:Text Activities_ColWaitlist}" Width="90">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <TextBlock HorizontalAlignment="Center" FontWeight="Bold"

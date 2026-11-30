@@ -3,6 +3,7 @@ using CONEX_APP.MainApplication.DTOs;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
+using CONEX_APP.Localization;
 
 namespace CONEX_APP.Presentation.Helpers.Reports;
 
@@ -37,13 +38,13 @@ public class UserListReportGenerator : PdfReportBase
 
             table.Header(header =>
             {
-                header.Cell().Element(HeaderCell).Text("ID");
-                header.Cell().Element(HeaderCell).Text("Nombre");
-                header.Cell().Element(HeaderCell).Text("Apellidos");
-                header.Cell().Element(HeaderCell).Text("DNI");
-                header.Cell().Element(HeaderCell).Text("Teléfono");
-                header.Cell().Element(HeaderCell).Text("Email");
-                header.Cell().Element(HeaderCell).Text("Población");
+                header.Cell().Element(HeaderCell).Text(TextBuilder.Get(TextCode.Common_Id));
+                header.Cell().Element(HeaderCell).Text(TextBuilder.Get(TextCode.Common_Name));
+                header.Cell().Element(HeaderCell).Text(TextBuilder.Get(TextCode.Common_Surnames));
+                header.Cell().Element(HeaderCell).Text(TextBuilder.Get(TextCode.Common_Dni));
+                header.Cell().Element(HeaderCell).Text(TextBuilder.Get(TextCode.Common_Phone));
+                header.Cell().Element(HeaderCell).Text(TextBuilder.Get(TextCode.Report_EmailHeader));
+                header.Cell().Element(HeaderCell).Text(TextBuilder.Get(TextCode.Report_TownHeader));
             });
 
             foreach (UserDto user in users)

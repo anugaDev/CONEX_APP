@@ -2,6 +2,7 @@ using System.Windows;
 using CONEX_APP.Domain.Exceptions;
 using CONEX_APP.MainApplication.UseCases.Registrations;
 using CONEX_APP.MainApplication.UseCases.Waitlists;
+using CONEX_APP.Localization;
 
 namespace CONEX_APP.Presentation.Services;
 
@@ -26,15 +27,14 @@ public class WaitlistPromotionService
             {
                 string remaining = candidate.RemainingInWaitlist switch
                 {
-                    0 => "Es la única persona en espera.",
-                    1 => "Después quedará 1 persona en espera.",
-                    _ => $"Después quedarán {candidate.RemainingInWaitlist} personas en espera."
+                    0 => TextBuilder.Get(TextCode.Promotion_OnlyOne),
+                    1 => TextBuilder.Get(TextCode.Promotion_OneRemaining),
+                    _ => TextBuilder.Get(TextCode.Promotion_ManyRemaining, candidate.RemainingInWaitlist)
                 };
 
                 MessageBoxResult answer = MessageBox.Show(
-                    $"Hay una plaza libre en \"{candidate.ActivityName}\".\n\n" +
-                    $"¿Inscribir a {candidate.UserFullName} (1º en la lista de espera)?\n\n{remaining}",
-                    "Plaza libre",
+                    TextBuilder.Get(TextCode.Promotion_Message, candidate.ActivityName, candidate.UserFullName, remaining),
+                    TextBuilder.Get(TextCode.Promotion_Title),
                     MessageBoxButton.YesNo,
                     MessageBoxImage.Question);
 
@@ -47,11 +47,11 @@ public class WaitlistPromotionService
         }
         catch (DomainException ex)
         {
-            MessageBox.Show(ex.Message, "Lista de espera", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(ex.Message, TextBuilder.Get(TextCode.Common_Waitlist), MessageBoxButton.OK, MessageBoxImage.Warning);
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Error al inscribir desde la lista de espera: {ex.Message}", "Error",
+            MessageBox.Show(TextBuilder.Get(TextCode.Promotion_EnrollError, ex.Message), TextBuilder.Get(TextCode.Common_Error),
                 MessageBoxButton.OK, MessageBoxImage.Error);
         }
 

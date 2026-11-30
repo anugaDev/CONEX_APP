@@ -10,6 +10,7 @@ using CONEX_APP.Presentation.Services;
 using CONEX_APP.Presentation.Views.Renewals;
 using CONEX_APP.Presentation.Views.Settings;
 using CONEX_APP.Presentation.Views.Users;
+using CONEX_APP.Localization;
 
 namespace CONEX_APP.Presentation.ViewModels.Users;
 
@@ -147,7 +148,7 @@ public class UserListViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Error cargando usuarios: {ex.Message}");
+            MessageBox.Show(TextBuilder.Get(TextCode.Common_LoadUsersError, ex.Message));
         }
     }
 
@@ -157,13 +158,12 @@ public class UserListViewModel : ViewModelBase
         if (targets.Count == 0) return;
 
         string message = targets.Count == 1
-            ? $"¿Seguro que quieres eliminar a {targets[0].Name} {targets[0].Surname}?"
-            : $"¿Seguro que quieres eliminar a los {targets.Count} usuarios seleccionados?\n\n" +
-              string.Join("\n", targets.Select(u => $"• {u.Name} {u.Surname}"));
+            ? TextBuilder.Get(TextCode.Users_DeleteConfirmSingle, targets[0].Name, targets[0].Surname)
+            : TextBuilder.Get(TextCode.Users_DeleteConfirmMany, targets.Count, string.Join("\n", targets.Select(u => $"• {u.Name} {u.Surname}")));
 
         MessageBoxResult result = MessageBox.Show(
             message,
-            "Confirmar Eliminación",
+            TextBuilder.Get(TextCode.Common_ConfirmDeletion),
             MessageBoxButton.YesNo,
             MessageBoxImage.Warning);
 
@@ -180,7 +180,7 @@ public class UserListViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Error al eliminar usuarios: {ex.Message}");
+            MessageBox.Show(TextBuilder.Get(TextCode.Users_DeleteError, ex.Message));
         }
 
         // Las plazas que dejan libres pueden ser para el primero de cada lista de espera
@@ -212,7 +212,7 @@ public class UserListViewModel : ViewModelBase
                 // 2. Abrir ventana de selección de clases para este usuario
                 RenewalClassSelectionWindow selectionWindow = new RenewalClassSelectionWindow(enrolledActivities);
                 string counter = targets.Count > 1 ? $" ({i + 1}/{targets.Count})" : string.Empty;
-                selectionWindow.Title = $"🔄 Renovación: {userSnapshot.Name} {userSnapshot.Surname}{counter}";
+                selectionWindow.Title = TextBuilder.Get(TextCode.Users_RenewalWindowTitle, userSnapshot.Name, userSnapshot.Surname, counter);
                 selectionWindow.ShowDialog();
 
                 // Si se cancela, se omite este usuario y se pasa al siguiente
@@ -231,7 +231,7 @@ public class UserListViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Error al procesar la renovación: {ex.Message}");
+            MessageBox.Show(TextBuilder.Get(TextCode.Users_RenewalError, ex.Message));
         }
         finally
         {
@@ -269,17 +269,17 @@ public class UserListViewModel : ViewModelBase
         if (withoutRenewals.Count > 0)
         {
             string intro = withoutRenewals.Count == 1
-                ? "Este usuario no tiene renovaciones registradas:"
-                : "Estos usuarios no tienen renovaciones registradas:";
+                ? TextBuilder.Get(TextCode.Users_NoRenewalsSingle)
+                : TextBuilder.Get(TextCode.Users_NoRenewalsMany);
             MessageBox.Show(
-                $"{intro}\n\n{string.Join("\n", withoutRenewals)}\n\nUsa «🔄 Renovar» para registrar una renovación y generar su recibo.",
-                "Sin renovaciones",
+                TextBuilder.Get(TextCode.Users_NoRenewalsMessage, intro, string.Join("\n", withoutRenewals)),
+                TextBuilder.Get(TextCode.Users_NoRenewals),
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
         }
 
         if (errors.Count > 0)
-            MessageBox.Show($"Error al generar el recibo de renovación:\n\n{string.Join("\n", errors)}");
+            MessageBox.Show(TextBuilder.Get(TextCode.Users_ReceiptError, string.Join("\n", errors)));
     }
 
     private static void OpenPdf(string pdfPath)
@@ -303,13 +303,13 @@ public class UserListViewModel : ViewModelBase
     private void PrintBadge()
     {
         UserBadgeGenerator generator = new UserBadgeGenerator();
-        PrintForSelectedUsers(user => generator.GenerateBadge(user), "el carnet");
+        PrintForSelectedUsers(user => generator.GenerateBadge(user), TextBuilder.Get(TextCode.Users_DocumentBadge));
     }
 
     private void PrintRegistrationForm()
     {
         UserRegistrationFormGenerator generator = new UserRegistrationFormGenerator();
-        PrintForSelectedUsers(user => generator.GenerateRegistrationForm(user), "la hoja de inscripción");
+        PrintForSelectedUsers(user => generator.GenerateRegistrationForm(user), TextBuilder.Get(TextCode.Users_DocumentRegistrationForm));
     }
 
     /// <summary>Genera y abre un PDF por cada usuario seleccionado.</summary>
@@ -331,6 +331,6 @@ public class UserListViewModel : ViewModelBase
         }
 
         if (errors.Count > 0)
-            MessageBox.Show($"Error al generar {documentName}:\n\n{string.Join("\n", errors)}");
+            MessageBox.Show(TextBuilder.Get(TextCode.Users_DocumentError, documentName, string.Join("\n", errors)));
     }
 }

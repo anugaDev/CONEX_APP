@@ -2,6 +2,7 @@ using CONEX_APP.Domain.Entities;
 using CONEX_APP.Domain.Interfaces;
 using CONEX_APP.Infrastructure.Data.Context;
 using Microsoft.EntityFrameworkCore;
+using CONEX_APP.Localization;
 
 namespace CONEX_APP.Infrastructure.Repositories;
 
@@ -61,7 +62,7 @@ public class ActivityRepository : IActivityRepository
     {
         await using AppDbContext context = _contextFactory.Create();
         Activity existing = await context.Activities.FindAsync(activity.Id)
-            ?? throw new InvalidOperationException($"Clase con Id {activity.Id} no encontrada.");
+            ?? throw new InvalidOperationException(TextBuilder.Get(TextCode.Error_ActivityNotFoundById, activity.Id));
 
         existing.Name = activity.Name;
         existing.Tutor = activity.Tutor;
@@ -88,12 +89,12 @@ public class ActivityRepository : IActivityRepository
         await using AppDbContext context = _contextFactory.Create();
 
         Activity activity = await context.Activities.Include(a => a.Students).FirstOrDefaultAsync(a => a.Id == activityId)
-            ?? throw new InvalidOperationException($"Clase con Id {activityId} no encontrada.");
+            ?? throw new InvalidOperationException(TextBuilder.Get(TextCode.Error_ActivityNotFoundById, activityId));
 
         if (activity.Students.All(s => s.Id != userId))
         {
             User user = await context.Users.FindAsync(userId)
-                ?? throw new InvalidOperationException($"Usuario con Id {userId} no encontrado.");
+                ?? throw new InvalidOperationException(TextBuilder.Get(TextCode.Error_UserNotFoundById, userId));
             activity.Students.Add(user);
         }
 

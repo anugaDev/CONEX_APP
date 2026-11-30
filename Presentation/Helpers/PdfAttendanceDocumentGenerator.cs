@@ -6,6 +6,7 @@ using CONEX_APP.MainApplication.DTOs;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
+using CONEX_APP.Localization;
 
 namespace CONEX_APP.Presentation.Helpers;
 
@@ -43,9 +44,9 @@ public class PdfAttendanceDocumentGenerator
         page.Content().Element(c => ComposeContent(c, activity, dates));
         page.Footer().AlignCenter().Text(x =>
         {
-            x.Span("Página ");
+            x.Span(TextBuilder.Get(TextCode.Pdf_Page));
             x.CurrentPageNumber();
-            x.Span(" de ");
+            x.Span(TextBuilder.Get(TextCode.Pdf_Of));
             x.TotalPages();
         });
     }
@@ -54,20 +55,20 @@ public class PdfAttendanceDocumentGenerator
     {
         container.Row(row => row.RelativeItem().Column(column =>
         {
-            column.Item().Text($"Hoja de Asistencia: {activity.Name}").FontSize(20).SemiBold().FontColor(Colors.Blue.Darken2);
+            column.Item().Text(TextBuilder.Get(TextCode.Attendance_Title, activity.Name)).FontSize(20).SemiBold().FontColor(Colors.Blue.Darken2);
             column.Item().PaddingTop(5).Text(text => BuildHeaderText(text, activity, dayOfWeek));
         }));
     }
 
     private void BuildHeaderText(TextDescriptor text, ActivityScheduleDto activity, string dayOfWeek)
     {
-        text.Span("Día: ").SemiBold();
+        text.Span(TextBuilder.Get(TextCode.Attendance_Day)).SemiBold();
         text.Span($"{dayOfWeek}\n");
-        text.Span("Hora: ").SemiBold();
+        text.Span(TextBuilder.Get(TextCode.Attendance_Time)).SemiBold();
         text.Span($"{activity.Date:HH:mm}\n");
-        text.Span("Aula/Modalidad: ").SemiBold();
+        text.Span(TextBuilder.Get(TextCode.Attendance_Classroom)).SemiBold();
         text.Span($"{activity.Classroom}\n");
-        text.Span("Enseñante: ").SemiBold();
+        text.Span(TextBuilder.Get(TextCode.Attendance_Teacher)).SemiBold();
         text.Span(activity.Tutor);
     }
 
@@ -90,7 +91,7 @@ public class PdfAttendanceDocumentGenerator
 
         table.Header(header =>
         {
-            header.Cell().Element(HeaderCell).Text("Alumno").SemiBold();
+            header.Cell().Element(HeaderCell).Text(TextBuilder.Get(TextCode.Common_Student)).SemiBold();
             for (int i = 0; i < 4; i++)
             {
                 header.Cell().Element(HeaderCell).AlignCenter().Text(dates[i].ToString("dd/MM")).SemiBold();
@@ -99,7 +100,7 @@ public class PdfAttendanceDocumentGenerator
 
         if (students.Count == 0)
         {
-            table.Cell().ColumnSpan(5).Padding(5).Text("No hay alumnos matriculados en esta clase.").Italic();
+            table.Cell().ColumnSpan(5).Padding(5).Text(TextBuilder.Get(TextCode.Attendance_NoStudents)).Italic();
         }
         else
         {
@@ -122,16 +123,11 @@ public class PdfAttendanceDocumentGenerator
     private string BuildFilePath(ActivityScheduleDto activity, DateTime firstDate)
     {
         string sanitizedName = string.Join("_", activity.Name.Split(Path.GetInvalidFileNameChars()));
-        string fileName = $"Asistencia_{sanitizedName}_{firstDate:dd-MM-yyyy}.pdf";
+        string fileName = $"{TextBuilder.Get(TextCode.Attendance_FilePrefix)}_{sanitizedName}_{firstDate:dd-MM-yyyy}.pdf";
         return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), fileName);
     }
 
-    private string GetLocalizedDayName(DayOfWeek day)
-    {
-        System.Globalization.CultureInfo culture = new System.Globalization.CultureInfo("es-ES");
-        string name = culture.DateTimeFormat.GetDayName(day);
-        return char.ToUpper(name[0]) + name.Substring(1);
-    }
+    private string GetLocalizedDayName(DayOfWeek day) => TextBuilder.DayName(day);
 
     private IContainer HeaderCell(IContainer container) =>
         container.DefaultTextStyle(x => x.SemiBold()).PaddingVertical(5).BorderBottom(1).BorderColor(Colors.Black);

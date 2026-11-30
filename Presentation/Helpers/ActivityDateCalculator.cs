@@ -1,22 +1,13 @@
 using System;
+using CONEX_APP.Localization;
 
 namespace CONEX_APP.Presentation.Helpers;
 
 public class ActivityDateCalculator
 {
-    public DateTime GetNextOccurrence(string dayName, string timeString)
+    public DateTime GetNextOccurrence(DayOfWeek day, string timeString)
     {
-        int dayOffset = dayName switch
-        {
-            "Lunes" => 1,
-            "Martes" => 2,
-            "Miércoles" => 3,
-            "Jueves" => 4,
-            "Viernes" => 5,
-            "Sábado" => 6,
-            "Domingo" => 7,
-            _ => 1
-        };
+        int dayOffset = day == DayOfWeek.Sunday ? 7 : (int)day;
 
         int currentDayOfWeek = (int)DateTime.Today.DayOfWeek;
         if (currentDayOfWeek == 0) currentDayOfWeek = 7; 

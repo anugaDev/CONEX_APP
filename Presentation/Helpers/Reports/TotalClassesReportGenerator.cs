@@ -3,13 +3,14 @@ using CONEX_APP.MainApplication.DTOs;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
+using CONEX_APP.Localization;
 
 namespace CONEX_APP.Presentation.Helpers.Reports;
 
 public class TotalClassesReportGenerator : PdfReportBase
 {
-    protected override string ReportTitle => "Listado Total de Clases";
-    protected override string FilePrefix => "Listado_Clases";
+    protected override string ReportTitle => TextBuilder.Get(TextCode.Report_TotalClassesTitle);
+    protected override string FilePrefix => TextBuilder.Get(TextCode.Report_TotalClassesFilePrefix);
 
     public string GenerateReport(List<ActivityScheduleDto> classes) =>
         BuildAndSave(container => ComposeClassesTable(container, classes));
@@ -30,12 +31,12 @@ public class TotalClassesReportGenerator : PdfReportBase
 
             table.Header(header =>
             {
-                header.Cell().Element(HeaderCell).Text("ID");
-                header.Cell().Element(HeaderCell).Text("Nombre de Actividad");
-                header.Cell().Element(HeaderCell).Text("Enseñante");
-                header.Cell().Element(HeaderCell).Text("Aula");
-                header.Cell().Element(HeaderCell).Text("Horario");
-                header.Cell().Element(HeaderCell).Text("Alumnos");
+                header.Cell().Element(HeaderCell).Text(TextBuilder.Get(TextCode.Common_Id));
+                header.Cell().Element(HeaderCell).Text(TextBuilder.Get(TextCode.Common_ActivityName));
+                header.Cell().Element(HeaderCell).Text(TextBuilder.Get(TextCode.Common_Teacher));
+                header.Cell().Element(HeaderCell).Text(TextBuilder.Get(TextCode.Common_Classroom));
+                header.Cell().Element(HeaderCell).Text(TextBuilder.Get(TextCode.Common_Schedule));
+                header.Cell().Element(HeaderCell).Text(TextBuilder.Get(TextCode.Common_Students));
             });
 
             foreach (ActivityScheduleDto activity in classes)

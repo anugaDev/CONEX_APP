@@ -3,36 +3,35 @@ using CONEX_APP.MainApplication.DTOs;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
+using CONEX_APP.Localization;
 
 namespace CONEX_APP.Presentation.Helpers.Reports;
 
 public class UserRenewalReceiptGenerator : UserDocumentBase
 {
-    private const string FilePrefix = "Recibo_Renovacion";
+    private static string FilePrefix => TextBuilder.Get(TextCode.Receipt_FilePrefix);
 
-    private const string DocumentTitle = "RECIBO DE RENOVACIÓN";
+    private static string DocumentTitle => TextBuilder.Get(TextCode.Receipt_Title);
 
-    private const string SectionMemberData = "DATOS DEL SOCIO";
+    private static string SectionMemberData => TextBuilder.Get(TextCode.Receipt_SectionMemberData);
 
-    private const string SectionConcept = "CONCEPTO";
+    private static string SectionConcept => TextBuilder.Get(TextCode.Receipt_SectionConcept);
 
-    private const string TableHeaderDesc = "Descripción";
+    private static string TableHeaderDesc => TextBuilder.Get(TextCode.Receipt_Description);
 
-    private const string TableHeaderAmount = "Importe";
+    private static string TableHeaderAmount => TextBuilder.Get(TextCode.Receipt_Amount);
 
-    private const string TotalLabel = "TOTAL";
+    private static string TotalLabel => TextBuilder.Get(TextCode.Receipt_Total);
 
-    private const string MemberTypeSocioTutor = "Socio / Tutor";
+    private static string MemberTypeSocioTutor => TextBuilder.Get(TextCode.Pdf_PartnerTutor);
 
-    private const string MemberTypeSocio = "Socio";
+    private static string MemberTypeSocio => TextBuilder.Get(TextCode.Common_Partner);
 
-    private const string MemberTypeTutor = "Tutor";
+    private static string MemberTypeTutor => TextBuilder.Get(TextCode.Common_Tutor);
 
     private const int LogoWidthPt = 50;
 
     private const int ReceiptSignatureGap = 30;
-
-    private static readonly CultureInfo SpanishCulture = CultureInfo.GetCultureInfo("es-ES");
 
     public string GenerateReceipt(UserDto user, RenewalReceiptDto receipt)
     {
@@ -90,7 +89,7 @@ public class UserRenewalReceiptGenerator : UserDocumentBase
         col.Item().PaddingTop(SectionGapTopPt).LineHorizontal(ThinLineWeight).LineColor(ColorBorder);
         RenderMemberDataSection(col, user);
         RenderConceptSection(col, receipt);
-        RenderSignatureRow(col, "Firma del interesado/a", "Sello y firma de la asociación", ReceiptSignatureGap);
+        RenderSignatureRow(col, TextBuilder.Get(TextCode.Pdf_MemberSignature), TextBuilder.Get(TextCode.Receipt_AssociationSignature), ReceiptSignatureGap);
     }
 
     private void RenderReceiptMetaRow(ColumnDescriptor col, RenewalReceiptDto receipt)
@@ -98,17 +97,17 @@ public class UserRenewalReceiptGenerator : UserDocumentBase
         col.Item().PaddingTop(10).Row(row =>
         {
             row.RelativeItem().Column(c =>
-                RenderLabeledField(c, "Nº de recibo", receipt.ReceiptNumber));
+                RenderLabeledField(c, TextBuilder.Get(TextCode.Receipt_Number), receipt.ReceiptNumber));
 
             row.ConstantItem(FieldGutterPt);
 
             row.RelativeItem().Column(c =>
-                RenderColoredDateField(c, "Fecha de renovación", receipt.RenewalDate.ToString("dd/MM/yyyy"), ColorPrimaryLight));
+                RenderColoredDateField(c, TextBuilder.Get(TextCode.Receipt_RenewalDate), receipt.RenewalDate.ToString("dd/MM/yyyy"), ColorPrimaryLight));
 
             row.ConstantItem(FieldGutterPt);
 
             row.RelativeItem().Column(c =>
-                RenderColoredDateField(c, "Válido hasta", receipt.ValidUntil.ToString("dd/MM/yyyy"), ColorSuccess));
+                RenderColoredDateField(c, TextBuilder.Get(TextCode.Receipt_ValidUntil), receipt.ValidUntil.ToString("dd/MM/yyyy"), ColorSuccess));
         });
     }
 
@@ -134,20 +133,20 @@ public class UserRenewalReceiptGenerator : UserDocumentBase
     {
         col.Item().Row(row =>
         {
-            row.RelativeItem(2).Column(c => RenderLabeledField(c, "Nombre completo", user.FullName));
+            row.RelativeItem(2).Column(c => RenderLabeledField(c, TextBuilder.Get(TextCode.Receipt_FullName), user.FullName));
             row.ConstantItem(FieldGutterPt);
-            row.RelativeItem(1).Column(c => RenderLabeledField(c, "Nº de socio", user.Id.ToString()));
+            row.RelativeItem(1).Column(c => RenderLabeledField(c, TextBuilder.Get(TextCode.Pdf_MemberNumber), user.Id.ToString()));
             row.ConstantItem(FieldGutterPt);
-            row.RelativeItem(1).Column(c => RenderLabeledField(c, "DNI / NIE", user.IdCard));
+            row.RelativeItem(1).Column(c => RenderLabeledField(c, TextBuilder.Get(TextCode.Pdf_IdCardNie), user.IdCard));
         });
 
         col.Item().PaddingTop(10).Row(row =>
         {
-            row.RelativeItem(1).Column(c => RenderLabeledField(c, "Teléfono", user.Phone));
+            row.RelativeItem(1).Column(c => RenderLabeledField(c, TextBuilder.Get(TextCode.Common_Phone), user.Phone));
             row.ConstantItem(FieldGutterPt);
-            row.RelativeItem(2).Column(c => RenderLabeledField(c, "Correo electrónico", user.Email));
+            row.RelativeItem(2).Column(c => RenderLabeledField(c, TextBuilder.Get(TextCode.Pdf_Email), user.Email));
             row.ConstantItem(FieldGutterPt);
-            row.RelativeItem(1).Column(c => RenderLabeledField(c, "Tipo", BuildMemberType(user)));
+            row.RelativeItem(1).Column(c => RenderLabeledField(c, TextBuilder.Get(TextCode.Receipt_Type), BuildMemberType(user)));
         });
     }
 
@@ -182,7 +181,7 @@ public class UserRenewalReceiptGenerator : UserDocumentBase
         {
             c.Item().Text(BuildRenewalConcept(receipt)).FontSize(FontSizeBase);
             c.Item().PaddingTop(2)
-                .Text($"Periodo: {receipt.RenewalDate:dd/MM/yyyy} – {receipt.ValidUntil:dd/MM/yyyy}")
+                .Text(TextBuilder.Get(TextCode.Receipt_Period, receipt.RenewalDate, receipt.ValidUntil))
                 .FontSize(FontSizeSm).FontColor(ColorTextMuted);
         });
         table.Cell().Element(ConceptCell).AlignRight()
@@ -193,7 +192,7 @@ public class UserRenewalReceiptGenerator : UserDocumentBase
         {
             table.Cell().Element(ConceptCell).Column(c =>
             {
-                c.Item().Text($"Clase: {cls.ActivityName}").FontSize(FontSizeBase);
+                c.Item().Text(TextBuilder.Get(TextCode.Receipt_Class, cls.ActivityName)).FontSize(FontSizeBase);
                 string details = string.Join(" · ", new[] { cls.Schedule, cls.Tutor }.Where(s => !string.IsNullOrWhiteSpace(s)));
                 if (details.Length > 0)
                     c.Item().PaddingTop(2).Text(details).FontSize(FontSizeSm).FontColor(ColorTextMuted);
@@ -214,17 +213,17 @@ public class UserRenewalReceiptGenerator : UserDocumentBase
 
     private static string BuildRenewalConcept(RenewalReceiptDto receipt) => receipt.PeriodMonths switch
     {
-        12 => "Cuota anual de renovación de socio",
-        1 => "Cuota mensual de renovación de socio",
-        > 0 => $"Cuota de renovación de socio ({receipt.PeriodMonths} meses)",
-        _ => "Cuota de renovación de socio"
+        12 => TextBuilder.Get(TextCode.Receipt_FeeAnnual),
+        1 => TextBuilder.Get(TextCode.Receipt_FeeMonthly),
+        > 0 => TextBuilder.Get(TextCode.Receipt_FeeMonths, receipt.PeriodMonths),
+        _ => TextBuilder.Get(TextCode.Receipt_Fee)
     };
 
     private static string FormatAmount(decimal? amount) =>
-        amount.HasValue ? amount.Value.ToString("C2", SpanishCulture) : EmptyFieldPlaceholder;
+        amount.HasValue ? amount.Value.ToString("C2", TextBuilder.Culture) : EmptyFieldPlaceholder;
 
     private string BuildFooterText(DateTime generatedAt)
-        => $"Documento generado el {generatedAt:dd/MM/yyyy HH:mm}  |  {AssociationName}";
+        => TextBuilder.Get(TextCode.Receipt_Footer, generatedAt, AssociationName);
 
     private string BuildMemberType(UserDto user)
         => (user.IsPartner, user.IsTutor) switch

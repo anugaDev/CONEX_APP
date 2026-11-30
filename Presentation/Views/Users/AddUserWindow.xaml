@@ -1,6 +1,7 @@
 <Window x:Class="CONEX_APP.Presentation.Views.Users.AddUserWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:CONEX_APP.Localization"
         Title="{Binding WindowTitle}" Height="640" Width="430" WindowStartupLocation="CenterOwner" ResizeMode="NoResize">
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
@@ -61,7 +62,7 @@
         <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" Margin="0,0,0,10">
             <StackPanel Margin="0,0,10,0">
                 <!-- Nombre (obligatorio) -->
-                <TextBlock Text="Nombre: *" Margin="0,0,0,5"/>
+                <TextBlock Text="{loc:Text AddUser_NameLabel}" Margin="0,0,0,5"/>
                 <TextBox Style="{StaticResource NameTextBox}"
                          Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"
                          Margin="0,0,0,2"/>
@@ -72,7 +73,7 @@
                            Visibility="{Binding HasNameError, Converter={StaticResource BoolToVis}}"/>
 
                 <!-- Primer Apellido (obligatorio) -->
-                <TextBlock Text="Primer Apellido: *" Margin="0,0,0,5"/>
+                <TextBlock Text="{loc:Text AddUser_FirstSurnameLabel}" Margin="0,0,0,5"/>
                 <TextBox Style="{StaticResource SurnameTextBox}"
                          Text="{Binding Surname, UpdateSourceTrigger=PropertyChanged}"
                          Margin="0,0,0,2"/>
@@ -83,11 +84,11 @@
                            Visibility="{Binding HasSurnameError, Converter={StaticResource BoolToVis}}"/>
 
                 <!-- Segundo Apellido (opcional) -->
-                <TextBlock Text="Segundo Apellido:" Margin="0,0,0,5"/>
+                <TextBlock Text="{loc:Text AddUser_SecondSurnameLabel}" Margin="0,0,0,5"/>
                 <TextBox Text="{Binding SecondSurname, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10" Padding="5"/>
 
                 <!-- DNI/NIF (obligatorio) -->
-                <TextBlock Text="DNI / NIF: *" Margin="0,0,0,5"/>
+                <TextBlock Text="{loc:Text AddUser_IdCardLabel}" Margin="0,0,0,5"/>
                 <TextBox Style="{StaticResource IdCardTextBox}"
                          Text="{Binding IdCard, UpdateSourceTrigger=PropertyChanged}"
                          Margin="0,0,0,2"/>
@@ -98,11 +99,11 @@
                            Visibility="{Binding HasIdCardError, Converter={StaticResource BoolToVis}}"/>
 
                 <!-- Teléfono (opcional) -->
-                <TextBlock Text="Teléfono:" Margin="0,0,0,5"/>
+                <TextBlock Text="{loc:Text AddUser_PhoneLabel}" Margin="0,0,0,5"/>
                 <TextBox Text="{Binding Phone, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10" Padding="5"/>
 
                 <!-- Correo Electrónico (opcional, pero con formato válido si se rellena) -->
-                <TextBlock Text="Correo Electrónico:" Margin="0,0,0,5"/>
+                <TextBlock Text="{loc:Text AddUser_EmailLabel}" Margin="0,0,0,5"/>
                 <TextBox Style="{StaticResource EmailTextBox}"
                          Text="{Binding Email, UpdateSourceTrigger=PropertyChanged}"
                          Margin="0,0,0,2"/>
@@ -113,23 +114,23 @@
                            Visibility="{Binding HasEmailError, Converter={StaticResource BoolToVis}}"/>
 
                 <!-- Dirección (opcional) -->
-                <TextBlock Text="Dirección:" Margin="0,0,0,5"/>
+                <TextBlock Text="{loc:Text AddUser_AddressLabel}" Margin="0,0,0,5"/>
                 <TextBox Text="{Binding Address, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10" Padding="5"/>
 
                 <!-- Localidad (opcional) -->
-                <TextBlock Text="Localidad:" Margin="0,0,0,5"/>
+                <TextBlock Text="{loc:Text AddUser_TownLabel}" Margin="0,0,0,5"/>
                 <TextBox Text="{Binding Location, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,15" Padding="5"/>
 
-                <CheckBox Content="Es Socio" IsChecked="{Binding IsPartner}" Margin="0,0,0,10"/>
-                <CheckBox Content="Es Tutor" IsChecked="{Binding IsTutor}" Margin="0,0,0,20"/>
+                <CheckBox Content="{loc:Text AddUser_IsPartner}" IsChecked="{Binding IsPartner}" Margin="0,0,0,10"/>
+                <CheckBox Content="{loc:Text AddUser_IsTutor}" IsChecked="{Binding IsTutor}" Margin="0,0,0,20"/>
 
-                <TextBlock Text="Añadir a Clase/Actividad:" Margin="0,0,0,5"/>
+                <TextBlock Text="{loc:Text AddUser_AddToClassLabel}" Margin="0,0,0,5"/>
                 <ComboBox ItemsSource="{Binding AvailableActivities}" SelectedItem="{Binding SelectedActivityToAdd, UpdateSourceTrigger=PropertyChanged}" DisplayMemberPath="DisplayLabel" Margin="0,0,0,2" Padding="5"
-                          ToolTip="Si eliges una clase completa, se te ofrecerá apuntar al usuario a la lista de espera"/>
-                <TextBlock Text="Las clases completas se pueden elegir para apuntarse a su lista de espera."
+                          ToolTip="{loc:Text AddUser_AddToClassTooltip}"/>
+                <TextBlock Text="{loc:Text AddUser_FullClassesHint}"
                            FontSize="10" Foreground="Gray" TextWrapping="Wrap" Margin="0,0,0,10"/>
 
-                <TextBlock Text="Clases Apuntado:" Margin="0,0,0,5" FontSize="11" Foreground="Gray"/>
+                <TextBlock Text="{loc:Text AddUser_EnrolledClassesLabel}" Margin="0,0,0,5" FontSize="11" Foreground="Gray"/>
                 <Grid Margin="0,0,0,15">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
@@ -145,7 +146,7 @@
                              LostFocus="SelectedClassesListBox_LostFocus"/>
                     <Button x:Name="RemoveClassButton"
                             Grid.Column="1"
-                            Content="✖ Quitar&#x0a;de clase"
+                            Content="{loc:Text AddUser_RemoveFromClassButton}"
                             Command="{Binding RemoveActivityCommand}"
                             IsEnabled="{Binding CanRemoveActivity}"
                             Width="70"
@@ -159,7 +160,7 @@
 
                 <!-- Listas de espera -->
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
-                    <TextBlock Text="⏳ En lista de espera:" FontSize="11" FontWeight="Bold" Foreground="#B8860B"/>
+                    <TextBlock Text="{loc:Text AddUser_InWaitlistLabel}" FontSize="11" FontWeight="Bold" Foreground="#B8860B"/>
                 </StackPanel>
                 <Grid Margin="0,0,0,15">
                     <Grid.ColumnDefinitions>
@@ -183,7 +184,7 @@
                         </ListBox.ItemTemplate>
                     </ListBox>
                     <Button Grid.Column="1"
-                            Content="✖ Quitar&#x0a;de lista"
+                            Content="{loc:Text Common_RemoveFromListButton}"
                             Command="{Binding RemoveFromWaitlistCommand}"
                             Width="70"
                             VerticalAlignment="Stretch"
@@ -195,14 +196,14 @@
                 </Grid>
 
                 <!-- Leyenda campos obligatorios -->
-                <TextBlock Text="* Campos obligatorios" FontSize="10" Foreground="Gray" Margin="0,0,0,5"/>
+                <TextBlock Text="{loc:Text AddUser_RequiredFieldsHint}" FontSize="10" Foreground="Gray" Margin="0,0,0,5"/>
 
             </StackPanel>
         </ScrollViewer>
 
         <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom">
-            <Button Content="Cancelar" Command="{Binding CancelCommand}" Width="80" Margin="0,0,10,0" Padding="5"/>
-            <Button Content="Guardar" Command="{Binding SaveCommand}" Width="80" Padding="5" Background="#007ACC" Foreground="White"/>
+            <Button Content="{loc:Text Common_Cancel}" Command="{Binding CancelCommand}" Width="80" Margin="0,0,10,0" Padding="5"/>
+            <Button Content="{loc:Text Common_Save}" Command="{Binding SaveCommand}" Width="80" Padding="5" Background="#007ACC" Foreground="White"/>
         </StackPanel>
     </Grid>
 </Window>

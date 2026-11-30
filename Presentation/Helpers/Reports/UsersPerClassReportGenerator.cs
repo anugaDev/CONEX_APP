@@ -4,13 +4,14 @@ using CONEX_APP.MainApplication.DTOs;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
+using CONEX_APP.Localization;
 
 namespace CONEX_APP.Presentation.Helpers.Reports;
 
 public class UsersPerClassReportGenerator : PdfReportBase
 {
-    protected override string ReportTitle => "Listado de Usuarios por Clase";
-    protected override string FilePrefix => "Listado_Usuarios_Por_Clase";
+    protected override string ReportTitle => TextBuilder.Get(TextCode.Report_UsersPerClassTitle);
+    protected override string FilePrefix => TextBuilder.Get(TextCode.Report_UsersPerClassFilePrefix);
     protected override PageSize PageSize => PageSizes.A4;
 
     public string GenerateReport(List<ActivityScheduleDto> classes) =>
@@ -32,12 +33,12 @@ public class UsersPerClassReportGenerator : PdfReportBase
         classBlock.Item().PaddingBottom(5).Text(text =>
         {
             text.Span($"{activity.Name} - {activity.Tutor}").FontSize(14).SemiBold().FontColor(Colors.Blue.Darken2);
-            text.Span($"\nAula: {activity.Classroom} | Horario: {activity.Schedule} | Alumnos: {activity.EnrolledStudentsCount}").FontSize(10).FontColor(Colors.Grey.Darken3);
+            text.Span(TextBuilder.Get(TextCode.Report_ClassInfo, activity.Classroom, activity.Schedule, activity.EnrolledStudentsCount)).FontSize(10).FontColor(Colors.Grey.Darken3);
         });
 
         if (activity.EnrolledStudentNames.Count == 0)
         {
-            classBlock.Item().PaddingBottom(10).Text("Sin alumnos matriculados.").Italic().FontColor(Colors.Grey.Darken1);
+            classBlock.Item().PaddingBottom(10).Text(TextBuilder.Get(TextCode.Report_NoStudentsEnrolled)).Italic().FontColor(Colors.Grey.Darken1);
         }
         else
         {
@@ -56,8 +57,8 @@ public class UsersPerClassReportGenerator : PdfReportBase
 
         table.Header(header =>
         {
-            header.Cell().Element(CompactHeaderCell).Text("Nº");
-            header.Cell().Element(CompactHeaderCell).Text("Alumno");
+            header.Cell().Element(CompactHeaderCell).Text(TextBuilder.Get(TextCode.Common_Number));
+            header.Cell().Element(CompactHeaderCell).Text(TextBuilder.Get(TextCode.Common_Student));
         });
 
         int index = 1;
